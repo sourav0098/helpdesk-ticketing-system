@@ -1,119 +1,66 @@
 # HelpDesk – Customer Support Ticketing System
 
-A full-stack customer support ticketing platform designed to help customers submit support requests and allow support agents to manage, assign, and resolve tickets.
+A full-stack customer support ticketing platform built with Node.js, Express, MongoDB, and React.
 
-## 🚀 Project Overview
+## Tech Stack
 
-HelpDesk is a learning project focused on building a real-world REST API and full-stack application using modern web technologies.
+- **Backend:** Node.js, Express.js, MongoDB, Mongoose
+- **Authentication:** JWT, bcryptjs
+- **Frontend:** React, JavaScript, CSS
+- **Tools:** Git, GitHub, Postman, MongoDB Atlas
 
-The platform will support customer registration, ticket management, agent assignment, ticket conversations, and dashboard analytics.
+## Features
 
-## 🛠️ Tech Stack
-
-### Backend
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- bcryptjs
-
-### Frontend
-- React
-- JavaScript
-- CSS
-
-### Tools
-- Git & GitHub
-- Postman
-- MongoDB Atlas
-
-## ✨ Features
-
-- [x] User registration
+- [x] User registration and login
 - [x] Password hashing with bcrypt
-- [x] Duplicate email protection
-- [x] MongoDB database integration
-- [x] User, Ticket, and Comment models
-- [x] Ticket creation API implementation
-- [ ] User login and JWT authentication
-- [ ] Role-based access control (Customer, Agent, Admin)
-- [ ] Create, view, update, and delete tickets
-- [ ] Assign tickets to support agents
-- [ ] Ticket comments and conversations
-- [ ] Ticket status and priority management
+- [x] JWT authentication
+- [x] Authentication middleware
+- [x] Protected API routes
+- [x] MongoDB integration
+- [x] Ticket creation API
+- [ ] Role-based access control
+- [ ] Ticket assignment and management
+- [ ] Comments and conversations
 - [ ] Dashboard and analytics
 - [ ] React frontend
 - [ ] Deployment
 
-## 📁 Project Structure
-
-```text
-helpdesk/
-├── config/
-│   └── db.js
-├── controllers/
-│   ├── authController.js
-│   └── ticketController.js
-├── middleware/
-├── models/
-│   ├── User.js
-│   ├── Ticket.js
-│   └── Comment.js
-├── routes/
-│   ├── authRoutes.js
-│   └── ticketRoutes.js
-├── .env
-├── .gitignore
-├── index.js
-└── package.json
-```
-
-## ⚙️ Installation
-
-### 1. Clone the repository
+## Installation
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/helpdesk-ticketing-system.git
-```
-
-### 2. Navigate to the project directory
-
-```bash
 cd helpdesk-ticketing-system
-```
-
-### 3. Install dependencies
-
-```bash
 npm install
 ```
 
-### 4. Configure environment variables
-
-Create a `.env` file in the root directory:
+Create a `.env` file:
 
 ```env
 PORT=3000
 MONGO_URI=your_mongodb_connection_string
+JWT_SECRET_KEY=your_jwt_secret
 ```
 
-### 5. Start the development server
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-The API will run at:
-
-`http://localhost:3000`
-
-## 🔌 API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/tickets` | Create a support ticket |
+| POST | `/api/auth/register` | Register user |
+| POST | `/api/auth/login` | Login user |
+| POST | `/api/tickets` | Create ticket (protected) |
 
-## 📌 Project Status
+Protected routes require:
 
-Currently under development. Backend authentication, ticket management, and frontend functionality are being implemented incrementally.
+```text
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+## Project Status
+
+Currently under development. Authentication and basic ticket creation are implemented.

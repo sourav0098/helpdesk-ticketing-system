@@ -4,7 +4,7 @@ import Ticket from "../models/Ticket.js";
 export const createTicket = async (req, res) => {
   try {
     // Get ticket details from the request body
-    const { subject, description, priority, category, customer } = req.body;
+    const { subject, description, priority, category } = req.body;
 
     // create a new tkt in the db
     const ticket = await Ticket.create({
@@ -12,7 +12,7 @@ export const createTicket = async (req, res) => {
       description,
       priority,
       category,
-      customer,
+      customer: req.user._id,
     });
 
     // Send the created tkt back to the client
