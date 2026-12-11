@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { connectDB } from "./config/db.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import commentRoutes from "./routes/commentRoutes.js";
 
 // Load environment variables from .env
 dotenv.config();
@@ -28,8 +29,9 @@ app.use(helmet());
 app.use(morgan("dev"));
 
 // API routes
-app.use("/api/tickets", ticketRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/tickets", ticketRoutes);
+app.use("/api/tickets", commentRoutes);
 
 // Start server only after MongoDB connects
 const startServer = async () => {

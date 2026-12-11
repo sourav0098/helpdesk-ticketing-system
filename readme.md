@@ -16,14 +16,22 @@ A full-stack customer support ticketing platform built with Node.js, Express, Mo
 - [x] JWT authentication
 - [x] Authentication middleware
 - [x] Protected API routes
+- [x] Role-based authorization (Customer, Agent, Admin)
 - [x] MongoDB integration
-- [x] Ticket creation API
-- [ ] Role-based access control
-- [ ] Ticket assignment and management
-- [ ] Comments and conversations
+- [x] Ticket creation and retrieval
+- [x] Retrieve individual tickets by ID
+- [x] Ticket filtering by status and priority
+- [x] Ticket pagination
+- [x] Ticket update and deletion APIs
+- [x] Add and retrieve ticket comments
+- [x] Agent listing API
+- [x] Ticket assignment API
+- [x] Agent account creation controller
+- [ ] Complete admin user management
 - [ ] Dashboard and analytics
 - [ ] React frontend
-- [ ] Deployment
+- [ ] API validation and security improvements
+- [ ] Testing and deployment
 
 ## Installation
 
@@ -33,7 +41,7 @@ cd helpdesk-ticketing-system
 npm install
 ```
 
-Create a `.env` file:
+Create a `.env` file in the project root:
 
 ```env
 PORT=3000
@@ -49,13 +57,35 @@ npm run dev
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register user |
-| POST | `/api/auth/login` | Login user |
-| POST | `/api/tickets` | Create ticket (protected) |
+### Authentication
 
-Protected routes require:
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a customer | Public |
+| POST | `/api/auth/login` | Login | Public |
+| GET | `/api/auth/agents` | Retrieve all agents | Admin |
+
+### Tickets
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/tickets` | Create a ticket | Customer |
+| GET | `/api/tickets` | Retrieve tickets with filters and pagination | Authenticated |
+| GET | `/api/tickets/:id` | Retrieve a single ticket | Authenticated |
+| PUT | `/api/tickets/:id` | Update a ticket | Authenticated |
+| DELETE | `/api/tickets/:id` | Delete a ticket | Admin |
+| PATCH | `/api/tickets/:id/assign` | Assign a ticket to an agent | Admin |
+
+### Comments
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/tickets/:id/comments` | Add a comment | Authenticated |
+| GET | `/api/tickets/:id/comments` | Retrieve ticket comments | Authenticated |
+
+## Authentication
+
+Protected routes require a JWT:
 
 ```text
 Authorization: Bearer YOUR_JWT_TOKEN
@@ -63,4 +93,4 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 ## Project Status
 
-Currently under development. Authentication and basic ticket creation are implemented.
+Currently under development. The core backend functionality is being built, including authentication, role-based access, ticket management, comments, and agent assignment. The next phase will focus on completing user management, improving API security, testing, and building the React frontend.

@@ -93,3 +93,22 @@ export const loginUser = async (req, res) => {
     });
   }
 };
+
+// Get all agents
+export const getAgents = async (req, res) => {
+  try {
+    const agents = await User.find({ role: "agent" }).select(
+      "fname lname email",
+    );
+
+    res.status(200).json({
+      count: agents.length,
+      agents,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to retrieve agents",
+      error: error.message,
+    });
+  }
+};
