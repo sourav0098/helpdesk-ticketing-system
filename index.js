@@ -6,6 +6,7 @@ import { connectDB } from "./config/db.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 // Load environment variables from .env
 dotenv.config();
@@ -32,6 +33,12 @@ app.use(morgan("dev"));
 app.use("/api/auth", authRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/tickets", commentRoutes);
+
+// Handle requests to routes that do not exist
+app.use(notFound);
+
+// Handle errors from the application in one place
+app.use(errorHandler);
 
 // Start server only after MongoDB connects
 const startServer = async () => {

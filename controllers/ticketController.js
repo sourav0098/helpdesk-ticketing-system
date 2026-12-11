@@ -1,5 +1,6 @@
 import Ticket from "../models/Ticket.js";
 import User from "../models/User.js";
+import Comment from "../models/Comment.js";
 
 // Create a new ticket
 export const createTicket = async (req, res) => {
@@ -139,7 +140,18 @@ export const getTicketById = async (req, res) => {
     res.status(200).json({
       ticket,
     });
-  } catch (error) {}
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid ticket ID",
+      });
+    }
+
+    res.status(500).json({
+      message: "Failed to retrieve ticket",
+      error: error.message,
+    });
+  }
 };
 
 // Update a ticket
@@ -156,23 +168,64 @@ export const updateTicket = async (req, res) => {
       });
     }
 
-    // Customers can update only their own tickets
-    if (
-      req.user.role === "customer" &&
-      ticket.customer.toString() !== req.user._id.toString()
-    ) {
-      return res.status(403).json({
-        message: "You do not have permission to update this ticket",
-      });
+    // Customer can update only their own tickets
+    if (req.user.role === "customer") {
+      if (ticket.customer.toString() != req.user._id.toString()) {
+        return res.status(403).json({
+          message: "You cannot update this ticket",
+        });
+      }
+
+      // Customers can only update subject and description
+      if (req.body.status || req.body.priority) {
+        return res.status(403).json({
+          message: "Customers cannot update status or priority",
+        });
+      }
+
+      if (Object.keys(req.body).length === 0) {
+        return res.status(400).json({
+          message: "Please provide at least one field to update",
+        });
+      }
+
+      ticket.subject = req.body.subject ?? ticket.subject;
+      ticket.description = req.body.description ?? ticket.description;
     }
 
-    // Update allowed fields
-    const { subject, description, status, priority } = req.body;
+    // Agent can update only assigned tickets
+    else if (req.user.role === "agent") {
+      if (
+        !ticket.assignedTo ||
+        ticket.assignedTo.toString() !== req.user._id.toString()
+      ) {
+        return res.status(403).json({
+          message: "You can only update tickets assigned to you",
+        });
+      }
 
-    if (subject !== undefined) ticket.subject = subject;
-    if (description !== undefined) ticket.description = description;
-    if (status !== undefined) ticket.status = status;
-    if (priority !== undefined) ticket.priority = priority;
+      // Agents can only update status and priority
+      if (req.body.subject || req.body.description) {
+        return res.status(403).json({
+          message: "Agents cannot update subject or description",
+        });
+      }
+
+      ticket.status = req.body.status ?? ticket.status;
+      ticket.priority = req.body.priority ?? ticket.priority;
+    }
+
+    // Admin can update all supported fields
+    else if (req.user.role === "admin") {
+      ticket.subject = req.body.subject ?? ticket.subject;
+      ticket.description = req.body.description ?? ticket.description;
+      ticket.status = req.body.status ?? ticket.status;
+      ticket.priority = req.body.priority ?? ticket.priority;
+    } else {
+      return res.status(403).json({
+        message: "You do not have permission to update tickets",
+      });
+    }
 
     await ticket.save();
 
@@ -197,10 +250,15 @@ export const updateTicket = async (req, res) => {
 // Delete a ticket
 export const deleteTicket = async (req, res) => {
   try {
-    const ticketId = req.params.id;
+    // Only admins can delete tickets
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        message: "Only admin can delete tickets",
+      });
+    }
 
     // Find the ticket
-    const ticket = await Ticket.findById(ticketId);
+    const ticket = await Ticket.findById(req.params.id);
 
     if (!ticket) {
       return res.status(404).json({
@@ -208,13 +266,10 @@ export const deleteTicket = async (req, res) => {
       });
     }
 
-    // Only admins can delete tickets
-    if (req.user.role !== "admin") {
-      return res.status(403).json({
-        message: "Only admins can delete tickets",
-      });
-    }
+    // Delete associated comments
+    await Comment.deleteMany({ ticket: ticket._id });
 
+    // Delete the ticket
     await ticket.deleteOne();
 
     res.status(200).json({
@@ -252,9 +307,9 @@ export const assignTicket = async (req, res) => {
     // Find the user who will be assigned
     const agent = await User.findById(agentId);
 
-    if (!agent || agent.role !== "agent") {
+    if (!agent || agent.role !== "agent" || !agent.isActive) {
       return res.status(404).json({
-        message: "Agent not found",
+        message: "Active agent not found",
       });
     }
 

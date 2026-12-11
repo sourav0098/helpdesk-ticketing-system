@@ -1,14 +1,13 @@
 import Comment from "../models/Comment.js";
 import Ticket from "../models/Ticket.js";
 
-// Add a comment to a ticket
+// Add comment on a tkt
 export const addComment = async (req, res) => {
   try {
     const { message } = req.body;
-    const ticketId = req.params.id;
 
     // Find the ticket
-    const ticket = await Ticket.findById(ticketId);
+    const ticket = await Ticket.findById(req.params.id);
 
     if (!ticket) {
       return res.status(404).json({
@@ -16,30 +15,36 @@ export const addComment = async (req, res) => {
       });
     }
 
-    // Customers can comment only on their own tickets
+    // Check customer permissions
     if (
       req.user.role === "customer" &&
       ticket.customer.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
-        message: "You do not have permission to comment on this ticket",
+        message: "You cannot comment on this ticket",
       });
     }
 
-    // Agents can comment only on tickets assigned to them
+    // Check agent permissions
     if (
       req.user.role === "agent" &&
-      (!ticket.assignedTo ||
-        ticket.assignedTo.toString() !== req.user._id.toString())
+      ticket.assignedTo?.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
-        message: "You do not have permission to comment on this ticket",
+        message: "You cannot comment on this ticket",
+      });
+    }
+
+    // Only customers, agents and admins can comment
+    if (!["customer", "agent", "admin"].includes(req.user.role)) {
+      return res.status(403).json({
+        message: "You do not have permission to comment",
       });
     }
 
     // Create the comment
     const comment = await Comment.create({
-      ticket: ticketId,
+      ticket: ticket._id,
       author: req.user._id,
       message,
     });
@@ -65,10 +70,8 @@ export const addComment = async (req, res) => {
 // Get all comments for a ticket
 export const getComments = async (req, res) => {
   try {
-    const ticketId = req.params.id;
-
     // Find the ticket
-    const ticket = await Ticket.findById(ticketId);
+    const ticket = await Ticket.findById(req.params.id);
 
     if (!ticket) {
       return res.status(404).json({
@@ -82,23 +85,29 @@ export const getComments = async (req, res) => {
       ticket.customer.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
-        message: "You do not have permission to view these comments",
+        message: "You cannot view these comments",
       });
     }
 
     // Check agent access
     if (
       req.user.role === "agent" &&
-      (!ticket.assignedTo ||
-        ticket.assignedTo.toString() !== req.user._id.toString())
+      ticket.assignedTo?.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({
-        message: "You do not have permission to view these comments",
+        message: "You cannot view these comments",
       });
     }
 
-    // Retrieve comments, including author details
-    const comments = await Comment.find({ ticket: ticketId })
+    // Allow only customers, agents and admins
+    if (!["customer", "agent", "admin"].includes(req.user.role)) {
+      return res.status(403).json({
+        message: "You do not have permission to view comments",
+      });
+    }
+
+    // Retrieve comments with author details
+    const comments = await Comment.find({ ticket: ticket._id })
       .populate("author", "fname lname role")
       .sort({ createdAt: 1 });
 

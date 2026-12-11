@@ -60,6 +60,12 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    if (!user.isActive) {
+      return res.status(403).json({
+        message: "Your account has been deactivated",
+      });
+    }
+
     // Compare entered password with stored hashed password
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
@@ -98,7 +104,7 @@ export const loginUser = async (req, res) => {
 export const getAgents = async (req, res) => {
   try {
     const agents = await User.find({ role: "agent" }).select(
-      "fname lname email",
+      "fname lname email isActive",
     );
 
     res.status(200).json({
@@ -108,6 +114,130 @@ export const getAgents = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Failed to retrieve agents",
+      error: error.message,
+    });
+  }
+};
+
+// create a new agent acc
+export const createAgent = async (req, res) => {
+  try {
+    // get agent details from body
+    const { fname, lname, email, password } = req.body;
+
+    // Check whether all required fields are provided
+    if (!fname || !lname || !email || !password) {
+      return res.status(400).json({
+        message: "Please provide all required fields",
+      });
+    }
+
+    // Check whether email is already registered
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Email is already registered",
+      });
+    }
+
+    // Hash the password before storing it
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // Create the agent account
+    const agent = await User.create({
+      fname,
+      lname,
+      email,
+      password: hashedPassword,
+      role: "agent",
+    });
+
+    // Return agent details without exposing the password
+    res.status(201).json({
+      message: "Agent created successfully",
+      agent: {
+        id: agent._id,
+        fname: agent.fname,
+        lname: agent.lname,
+        email: agent.email,
+        role: agent.role,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to create agent",
+      error: error.message,
+    });
+  }
+};
+
+// Get all users
+export const getUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .select("fname lname email role isActive createdAt")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      count: users.length,
+      users,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to retrieve users",
+      error: error.message,
+    });
+  }
+};
+
+// Update user active status
+export const updateUserStatus = async (req, res) => {
+  try {
+    const { isActive } = req.body;
+    const userId = req.params.id;
+
+    // Validate isActive
+    if (typeof isActive !== "boolean") {
+      return res.status(400).json({
+        message: "isActive must be true or false",
+      });
+    }
+
+    // Find the user
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Update account status
+    user.isActive = isActive;
+
+    await user.save();
+
+    res.status(200).json({
+      message: `User account ${isActive ? "activated" : "deactivated"} successfully`,
+      user: {
+        id: user._id,
+        fname: user.fname,
+        lname: user.lname,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+      },
+    });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        message: "Invalid user ID",
+      });
+    }
+
+    res.status(500).json({
+      message: "Failed to update account status",
       error: error.message,
     });
   }

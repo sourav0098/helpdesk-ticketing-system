@@ -27,7 +27,6 @@ export const protect = async (req, res, next) => {
     // The Bearer token contains the JWT, and the JWT contains the payload containing the user_id
     // if the token is invalid or expired then it throws an error
     decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-
   } catch (error) {
     // Return 401 if the token is invalid or expired
     return res.status(401).json({
@@ -44,6 +43,13 @@ export const protect = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({
         message: "User no longer exists",
+      });
+    }
+
+    // Check whether the account is active
+    if (!user.isActive) {
+      return res.status(403).json({
+        message: "Your account has been deactivated",
       });
     }
 

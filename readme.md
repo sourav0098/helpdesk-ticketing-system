@@ -1,47 +1,35 @@
 # HelpDesk – Customer Support Ticketing System
-
-A full-stack customer support ticketing platform built with Node.js, Express, MongoDB, and React.
+HelpDesk is a customer support ticketing system that simplifies support operations by providing a centralized platform for managing customer requests. Customers can create and track support tickets, agents can manage and resolve assigned issues, and administrators can oversee users, assign tickets, and monitor support activities. Built with Node.js, Express, and MongoDB, the project implements JWT authentication, role-based access control, and RESTful API architecture.
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express.js, MongoDB, Mongoose
-- **Authentication:** JWT, bcryptjs
-- **Frontend:** React, JavaScript, CSS
-- **Tools:** Git, GitHub, Postman, MongoDB Atlas
+- Node.js & Express.js
+- MongoDB & Mongoose
+- JWT Authentication
+- bcryptjs
+- express-validator
+- Helmet & Morgan
 
 ## Features
 
-- [x] User registration and login
-- [x] Password hashing with bcrypt
-- [x] JWT authentication
-- [x] Authentication middleware
-- [x] Protected API routes
-- [x] Role-based authorization (Customer, Agent, Admin)
-- [x] MongoDB integration
-- [x] Ticket creation and retrieval
-- [x] Retrieve individual tickets by ID
-- [x] Ticket filtering by status and priority
-- [x] Ticket pagination
-- [x] Ticket update and deletion APIs
-- [x] Add and retrieve ticket comments
-- [x] Agent listing API
-- [x] Ticket assignment API
-- [x] Agent account creation controller
-- [ ] Complete admin user management
-- [ ] Dashboard and analytics
-- [ ] React frontend
-- [ ] API validation and security improvements
-- [ ] Testing and deployment
+- User registration and login
+- Role-based access control
+- Ticket creation and management
+- Agent assignment
+- Ticket comments
+- Filtering and pagination
+- Admin dashboard analytics
+- User activation and deactivation
 
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/helpdesk-ticketing-system.git
-cd helpdesk-ticketing-system
+git clone YOUR_REPOSITORY_URL
+cd helpdesk
 npm install
 ```
 
-Create a `.env` file in the project root:
+Create a `.env` file:
 
 ```env
 PORT=3000
@@ -55,42 +43,16 @@ Start the development server:
 npm run dev
 ```
 
-## API Endpoints
+## API Routes
 
-### Authentication
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | `/api/auth/register` | Register a customer | Public |
-| POST | `/api/auth/login` | Login | Public |
-| GET | `/api/auth/agents` | Retrieve all agents | Admin |
-
-### Tickets
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | `/api/tickets` | Create a ticket | Customer |
-| GET | `/api/tickets` | Retrieve tickets with filters and pagination | Authenticated |
-| GET | `/api/tickets/:id` | Retrieve a single ticket | Authenticated |
-| PUT | `/api/tickets/:id` | Update a ticket | Authenticated |
-| DELETE | `/api/tickets/:id` | Delete a ticket | Admin |
-| PATCH | `/api/tickets/:id/assign` | Assign a ticket to an agent | Admin |
-
-### Comments
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | `/api/tickets/:id/comments` | Add a comment | Authenticated |
-| GET | `/api/tickets/:id/comments` | Retrieve ticket comments | Authenticated |
-
-## Authentication
-
-Protected routes require a JWT:
-
-```text
-Authorization: Bearer YOUR_JWT_TOKEN
-```
-
-## Project Status
-
-Currently under development. The core backend functionality is being built, including authentication, role-based access, ticket management, comments, and agent assignment. The next phase will focus on completing user management, improving API security, testing, and building the React frontend.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/tickets` | Get tickets |
+| POST | `/api/tickets` | Create ticket |
+| GET | `/api/tickets/:id` | Get ticket |
+| PUT | `/api/tickets/:id` | Update ticket |
+| PATCH | `/api/tickets/:id/assign` | Assign ticket |
+| POST | `/api/tickets/:id/comments` | Add comment |
+| GET | `/api/tickets/analytics` | Dashboard analytics |
